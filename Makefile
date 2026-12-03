@@ -548,25 +548,25 @@ clean: .cleaninst.LINUX.clean .cleaninst.LINUX32.clean .cleaninst.WIN32.clean .c
 	(cd $(REPODIR)/mklittlefs && git reset --hard && git checkout $(MKLITTLEFS_BRANCH) && git submodule update --init --recursive) >> $(call log,$@) 2>&1
 	touch $@
 
-# Apply our patches
+# Apply our patches ("|| exit 1" required because the for...done loop will eat reurn codes)
 .stage.patch: .stage.checkout
 	echo STAGE: $@
 	for p in $(PATCHDIR)/gcc-*.patch $(PATCHDIR)/gcc$(GCC)/gcc-*.patch; do \
 	    test -r "$$p" || continue ; \
-	    (cd $(REPODIR)/$(GCC_DIR); echo "---- $$p:"; patch -s -p1 < $$p) ; \
+	    (cd $(REPODIR)/$(GCC_DIR); echo "---- $$p:"; patch -s -p1 < $$p || exit 1) ; \
 	done > $(call log,$@) 2>&1
 	for p in $(PATCHDIR)/bin-*.patch $(PATCHDIR)/binutils-$(BINUTILS_BRANCH); do \
 	    test -r "$$p" || continue ; \
 	    test -f "$$p" || continue ; \
-	    (cd $(REPODIR)/$(BINUTILS_DIR); echo "---- $$p:"; patch -s -p1 < $$p) ; \
+	    (cd $(REPODIR)/$(BINUTILS_DIR); echo "---- $$p:"; patch -s -p1 < $$p || exit 1) ; \
 	done >> $(call log,$@) 2>&1
 	for p in $(PATCHDIR)/lib-*.patch; do \
 	    test -r "$$p" || continue ; \
-	    (cd $(REPODIR)/newlib; echo "---- $$p: "; patch -s -p1 < $$p) ; \
+	    (cd $(REPODIR)/newlib; echo "---- $$p: "; patch -s -p1 < $$p || exit 1) ; \
 	done >> $(call log,$@) 2>&1
 	for p in $(PATCHDIR)/openocd-*.patch; do \
             test -r "$$p" || continue ; \
-	    (cd $(REPODIR)/openocd; echo "---- $$p: "; patch -s -p1 < $$p) ; \
+	    (cd $(REPODIR)/openocd; echo "---- $$p: "; patch -s -p1 < $$p || exit 1) ; \
 	done >> $(call log,$@) 2>&1
 	touch $@
 

@@ -1,5 +1,5 @@
 diff --git a/newlib/libc/include/sys/config.h b/newlib/libc/include/sys/config.h
-index 4bc8d29bf..23d465407 100644
+index c3cd51e86..d996f97df 100644
 --- a/newlib/libc/include/sys/config.h
 +++ b/newlib/libc/include/sys/config.h
 @@ -4,6 +4,10 @@
@@ -10,6 +10,6 @@ index 4bc8d29bf..23d465407 100644
 +#define __DYNAMIC_REENT__
 +#endif
 +
- #ifdef __aarch64__
+ #if defined(__aarch64__) || defined(__mips__)
  #define MALLOC_ALIGNMENT 16
  #endif
