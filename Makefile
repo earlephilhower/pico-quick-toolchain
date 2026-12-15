@@ -36,7 +36,7 @@ PLATFORMIO := ~/.platformio/penv/bin/platformio
 
 NEWLIB_DIR    := newlib
 NEWLIB_REPO   := git://sourceware.org/git/newlib-cygwin.git
-NEWLIB_BRANCH := newlib-4.6.0
+NEWLIB_BRANCH := 408bb4d5fd9b181904e833312915d7eb057942f4 # newlib-4.6.0
 
 # Depending on the GCC version get proper branch and support libs
 GNUHTTP := https://gcc.gnu.org/pub/gcc/infrastructure
@@ -356,6 +356,7 @@ CONFIGURENEWLIBCOM += --enable-newlib-nano-formatted-io
 CONFIGURENEWLIBCOM += --disable-newlib-wide-orient
 CONFIGURENEWLIBCOM += --disable-newlib-mb
 CONFIGURENEWLIBCOM += --disable-newlib-hw-misaligned-access
+CONFIGURENEWLIBCOM += --enable-newlib-thread-local-storage
 
 # OpenOCD configuration
 CONFIGOPENOCD  = --enable-picoprobe
@@ -1010,6 +1011,7 @@ install: .stage.LINUX.install
 	(cd $(ARDUINO)/tools/libpico; bash make-libpico.sh)
 	(cd $(ARDUINO)/tools/libbearssl; make clean && make install -j && make install2 -j && make install2rv -j)
 	(cd $(ARDUINO)/ota; bash make-ota.sh)
+	(cd $(ARDUINO)/otasd; bash make-ota.sh)
 	echo "Install done"
 
 # Upload a draft toolchain release
