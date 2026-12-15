@@ -32,11 +32,12 @@ ifeq ($(GHUSER),)
 else ifeq ($(GHTOKEN),)
     $(error Need to specify GH PAT on the command line "GHTOKEN=xxxx" or in .ghtoken)
 endif
+ARDUINOTOKEN := $(if $(ARDUINOTOKEN),$(ARDUINOTOKEN),$(shell cat .arduinotoken))
 PLATFORMIO := ~/.platformio/penv/bin/platformio
 
 NEWLIB_DIR    := newlib
 NEWLIB_REPO   := git://sourceware.org/git/newlib-cygwin.git
-NEWLIB_BRANCH := newlib-4.6.0
+NEWLIB_BRANCH := 408bb4d5fd9b181904e833312915d7eb057942f4 # newlib-4.6.0
 
 # Depending on the GCC version get proper branch and support libs
 GNUHTTP := https://gcc.gnu.org/pub/gcc/infrastructure
@@ -356,6 +357,7 @@ CONFIGURENEWLIBCOM += --enable-newlib-nano-formatted-io
 CONFIGURENEWLIBCOM += --disable-newlib-wide-orient
 CONFIGURENEWLIBCOM += --disable-newlib-mb
 CONFIGURENEWLIBCOM += --disable-newlib-hw-misaligned-access
+CONFIGURENEWLIBCOM += --enable-newlib-thread-local-storage
 
 # OpenOCD configuration
 CONFIGOPENOCD  = --enable-picoprobe
@@ -996,7 +998,7 @@ install: .stage.LINUX.install
 .stage.LINUX.install:
 	echo STAGE: $@
 	rm -rf $(ARDUINO)
-	git clone https://github.com/$(GHUSER)/arduino-pico $(ARDUINO)
+	git clone https://$(GHUSER):$(ARDUINOTOKEN)@github.com/$(GHUSER)/arduino-pico.git $(ARDUINO)
 	(cd $(ARDUINO) && git checkout $(INSTALLBRANCH) && git submodule update --init --recursive)
 	echo "-------- Updating package.json"
 	ver=$(REL)-$(shell git rev-parse --short HEAD); pkgfile=$(ARDUINO)/package/package_pico_index.template.json; \
@@ -1010,6 +1012,7 @@ install: .stage.LINUX.install
 	(cd $(ARDUINO)/tools/libpico; bash make-libpico.sh)
 	(cd $(ARDUINO)/tools/libbearssl; make clean && make install -j && make install2 -j && make install2rv -j)
 	(cd $(ARDUINO)/ota; bash make-ota.sh)
+	(cd $(ARDUINO)/otasd; bash make-ota.sh)
 	echo "Install done"
 
 # Upload a draft toolchain release
