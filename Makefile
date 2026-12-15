@@ -32,6 +32,7 @@ ifeq ($(GHUSER),)
 else ifeq ($(GHTOKEN),)
     $(error Need to specify GH PAT on the command line "GHTOKEN=xxxx" or in .ghtoken)
 endif
+ARDUINOTOKEN := $(if $(ARDUINOTOKEN),$(ARDUINOTOKEN),$(shell cat .arduinotoken))
 PLATFORMIO := ~/.platformio/penv/bin/platformio
 
 NEWLIB_DIR    := newlib
@@ -997,7 +998,7 @@ install: .stage.LINUX.install
 .stage.LINUX.install:
 	echo STAGE: $@
 	rm -rf $(ARDUINO)
-	git clone https://github.com/$(GHUSER)/arduino-pico $(ARDUINO)
+	git clone https://$(GHUSER):$(ARDUINOTOKEN)@github.com/$(GHUSER)/arduino-pico.git $(ARDUINO)
 	(cd $(ARDUINO) && git checkout $(INSTALLBRANCH) && git submodule update --init --recursive)
 	echo "-------- Updating package.json"
 	ver=$(REL)-$(shell git rev-parse --short HEAD); pkgfile=$(ARDUINO)/package/package_pico_index.template.json; \
