@@ -889,8 +889,8 @@ newlib-conf += touch $(1)
 	echo STAGE: $@
 	rm -rf $(call arena,$@)/picotool > $(call log,$@) 2>&1
 	mkdir -p $(call arena,$@)/picotool >> $(call log,$@) 2>&1
-	# Make libusb.a static, which means we ned to manually list the pthrread and udev dependencies
-	(cd $(call arena,$@)/picotool; PICO_SDK_PATH=$(REPODIR)/pico-sdk cmake $(REPODIR)/picotool -DCMAKE_CXX_STANDARD_LIBRARIES=/lib/x86_64-linux-gnu/libudev.so.1 -DCMAKE_EXE_LINKER_FLAGS_INIT="-pthread" -DLIBUSB_LIBRARIES="/usr/lib/x86_64-linux-gnu/libusb-1.0.a") >> $(call log,$@) 2>&1
+	# Make libusb.a static, which means we need to manually list the pthrread and udev dependencies
+	(cd $(call arena,$@)/picotool; PICO_SDK_PATH=$(REPODIR)/pico-sdk cmake $(REPODIR)/picotool -DCMAKE_CXX_STANDARD_LIBRARIES=/lib/x86_64-linux-gnu/libudev.so.1 -DCMAKE_EXE_LINKER_FLAGS_INIT="-pthread" -DLIBUSB_LIBRARIES="/usr/lib/x86_64-linux-gnu/libusb-1.0.a" -DCMAKE_INSTALL_PREFIX=$(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool ) >> $(call log,$@) 2>&1
 
 .stage.ARM64.picotool-prep: .stage.ARM64.start
 .stage.RPI.picotool-prep: .stage.RPI.start
@@ -903,11 +903,11 @@ newlib-conf += touch $(1)
 	(if [ -e $(call arena,$@)/picotool/usr/lib/i386-linux-gnu ]; then mv $(call arena,$@)/picotool/usr/lib/i386-linux-gnu $(call arena,$@)/picotool/usr/lib/i686-linux-gnu; fi) 2>&1
 	(for i in $(call arena,$@)/picotool/usr/lib/$(call host,$@)/pkgconfig/*.pc; do sed -i 's@^prefix=.*@prefix=$(call arena,$@)/usr@' $$i; done) >> $(call log,$@) 2>&1
 	echo "set(CMAKE_SYSTEM_NAME Linux)\nset(CMAKE_C_COMPILER $(call host,$@)-gcc)\nset(CMAKE_CXX_COMPILER $(call host,$@)-g++)\nset(CMAKE_FIND_ROOT_PATH /usr/$(call host,$@))\nset(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)\nset(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)\nset(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)\n" > $(call arena,$@)/picotool.cross.cmake
-	(cd $(call arena,$@)/picotool; PICO_SDK_PATH=$(REPODIR)/pico-sdk cmake -DCMAKE_TOOLCHAIN_FILE=$(call arena,$@)/picotool.cross.cmake -DLIBUSB_LIBRARIES="-L$(call arena,$@)/picotool/usr/lib/$(call host,$@);-L$(call arena,$@)/picotool/lib/$(call host,$@);-lusb-1.0;-ludev;-pthread" -DLIBUSB_INCLUDE_DIR=$(call arena,$@)/usr/include/libusb-1.0/ $(REPODIR)/picotool) >> $(call log,$@) 2>&1
+	(cd $(call arena,$@)/picotool; PICO_SDK_PATH=$(REPODIR)/pico-sdk cmake -DCMAKE_INSTALL_PREFIX=$(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool -DCMAKE_TOOLCHAIN_FILE=$(call arena,$@)/picotool.cross.cmake -DLIBUSB_LIBRARIES="-L$(call arena,$@)/picotool/usr/lib/$(call host,$@);-L$(call arena,$@)/picotool/lib/$(call host,$@);-lusb-1.0;-ludev;-pthread" -DLIBUSB_INCLUDE_DIR=$(call arena,$@)/usr/include/libusb-1.0/ $(REPODIR)/picotool) >> $(call log,$@) 2>&1
 
 .stage.%.picotool: .stage.%.picotool-prep
 	echo STAGE: $@
-	(cd $(call arena,$@)/picotool && $(MAKE) && mkdir -p $(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool && cp picotool $(REPODIR)/picotool/LICENSE.TXT $(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool/.) >> $(call log,$@) 2>&1
+	(cd $(call arena,$@)/picotool && $(MAKE) install && mkdir -p $(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool && cp picotool $(REPODIR)/picotool/LICENSE.TXT $(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool/.) >> $(call log,$@) 2>&1
 	(cd $(call arena,$@)/pkg.picotool.$(call arch,$@)/picotool; $(call setenvtgtcross,$@); pkgdesc="picotool-utility"; pkgname="tool-picotool-rp2040-earlephilhower"; $(call makepackagejson,$@)) >> $(call log,$@) 2>&1
 	(tarball=$(call host,$@).picotool-$$(cd $(REPODIR)/picotool && git rev-parse --short HEAD).$(STAMP).$(call tarext,$@) ; \
 	    cd $(call arena,$@)/pkg.picotool.$(call arch,$@) && $(call makegitlog) > picotool/gitlog.txt && $(call tarcmd,$@) $(call taropt,$@) ../../$${tarball} picotool; cd ../..; $(call makejson,$@)) >> $(call log,$@) 2>&1
