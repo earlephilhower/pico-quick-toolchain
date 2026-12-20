@@ -1012,7 +1012,6 @@ install: .stage.LINUX.install
 	(cd $(ARDUINO)/tools/libpico; bash make-libpico.sh)
 	(cd $(ARDUINO)/tools/libbearssl; make clean && make install -j && make install2 -j && make install2rv -j)
 	(cd $(ARDUINO)/ota; bash make-ota.sh)
-	(cd $(ARDUINO)/otasd; bash make-ota.sh)
 	echo "Install done"
 
 # Upload a draft toolchain release
