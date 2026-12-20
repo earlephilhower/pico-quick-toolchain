@@ -1,0 +1,14 @@
+diff --git a/newlib/libc/stdlib/dtoa.c b/newlib/libc/stdlib/dtoa.c
+index 198fa663a..09087af46 100644
+--- a/newlib/libc/stdlib/dtoa.c
++++ b/newlib/libc/stdlib/dtoa.c
+@@ -430,7 +430,8 @@ _dtoa_r (struct _reent *ptr,
+     _REENT_MP_RESULT_K(ptr)++;
+   _REENT_MP_RESULT(ptr) = eBalloc (ptr, _REENT_MP_RESULT_K(ptr));
+   s = s0 = (char *) _REENT_MP_RESULT(ptr);
+-
++/* EFP3 - skip quick, we don't need speed we need small code size */
++try_quick = 0;
+   if (ilim >= 0 && ilim <= Quick_max && try_quick)
+     {
+       /* Try to get by with floating-point arithmetic. */
