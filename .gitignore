@@ -1,2 +1,14 @@
 .ghpass
 .arduinotoken
+.piotoken
+.ghtoken
+.ghuser
+repo
+log.stage.*
+log.clean.*
+.stage.*
+arena*
+aarch64-*
+arm-*
+x86_64-*
+i686-*
